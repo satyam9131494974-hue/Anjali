@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tap Here</title>
+  <style>
+    :root {
+      --bg-1: #120914;
+      --bg-2: #2b1024;
+      --accent: #ff6b9d;
+      --accent-soft: #ffd1e1;
+      --gold: #f7d08a;
+      --text: #fff7fa;
+      --muted: #e6c6d3;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 107, 157, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(247, 208, 138, 0.2), transparent 50%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+      animation: floatUp linear infinite;
+      opacity: 0.65;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-110vh) scale(1.25); opacity: 0; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .front-screen {
+      text-align: center;
+      padding: 64px 28px;
+      border-radius: 28px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .front-screen.hidden {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .tap-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.32), rgba(247, 208, 138, 0.22));
+      color: var(--text);
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 20px 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.55);
+      animation: pulse 2.2s infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .tap-btn:hover { transform: scale(1.04); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.5); }
+      70% { box-shadow: 0 0 0 20px rgba(255, 107, 157, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0); }
+    }
+
+    .sub-hint {
+      margin-top: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .card {
+      display: none;
+      padding: 36px 28px;
+      border-radius: 28px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+      animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.active { display: block; }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .for-name {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .for-name span {
+      display: block;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .for-name h1 {
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, var(--accent-soft), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 4px;
+    }
+
+    .chapters {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .chapter {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chapter strong {
+      display: block;
+      font-size: 13px;
+      color: var(--accent-soft);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .chapter p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 20px 14px 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .question-box h2 {
+      font-size: 1.35rem;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .actions {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      min-height: 54px;
+      flex-wrap: wrap;
+    }
+
+    .btn-yes, .btn-no {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff5c93, #f7b768);
+      color: #1b0915;
+      box-shadow: 0 10px 28px rgba(255, 92, 147, 0.4);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: transform 0.18s ease;
+    }
+
+    .note-edit {
+      margin-top: 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-edit input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .note-edit button {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .accepted {
+      display: none;
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .accepted.show { display: block; }
+
+    .accepted h2 {
+      font-size: 2rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .accepted p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 107, 157, 0.2);
+      border: 1px solid rgba(255, 107, 157, 0.45);
+      font-size: 13px;
+    }
+
+    canvas.confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <main class="stage">
+    <section class="front-screen" id="frontScreen">
+      <div class="eyebrow">Ek Khaas Pal</div>
+      <button class="tap-btn" id="tapBtn" type="button">Tap Here</button>
+      <p class="sub-hint">Bas ek tap — andar kuch likha hai.</p>
+    </section>
+
+    <section class="card" id="proposalCard">
+      <div class="for-name">
+        <span>Sirf Tumhare Liye</span>
+        <h1>For Anjali</h1>
+      </div>
+
+      <div class="chapters">
+        <div class="chapter">
+          <strong>01 · Pehla Asar</strong>
+          <p>Har jagah shor zaroori nahi hota; tumhare aane se hi mahol badal jaata hai.</p>
+        </div>
+        <div class="chapter">
+          <strong>02 · Asli Baat</strong>
+          <p>Saaf baatein, pakke waade, aur har normal din me saath nibhaane waala bharosa.</p>
+        </div>
+        <div class="chapter">
+          <strong>03 · Dil Ki Line</strong>
+          <p id="customLine">Aage ka har chapter tumhare saath zyada strong aur sukoon bhara lagta hai.</p>
+        </div>
+      </div>
+
+      <div class="question-box" id="questionBox">
+        <h2>Kya tum is agle chapter me mere saath chalogi?</h2>
+        <div class="actions" id="actions">
+          <button class="btn-yes" id="yesBtn" type="button">Haan, Hamesha</button>
+          <button class="btn-no" id="noBtn" type="button">Abhi Nahi</button>
+        </div>
+      </div>
+
+      <div class="accepted" id="acceptedBox">
+        <h2>Pakka, Anjali</h2>
+        <p id="finalSummary">Iska screenshot le lo — asli kahani ab shuru hoti hai.</p>
+        <span class="badge">Official · Next Chapter</span>
+      </div>
+
+      <div class="note-edit">
+        <input id="noteInput" type="text" placeholder="Anjali ke liye apni line likho..." />
+        <button id="saveNoteBtn" type="button">Update</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const particlesEl = document.getElementById("particles");
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement("span");
+      p.className = "particle";
+      const size = 6 + Math.random() * 14;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${7 + Math.random() * 9}s`;
+      p.style.animationDelay = `${Math.random() * 6}s`;
+      particlesEl.appendChild(p);
+    }
+
+    const frontScreen = document.getElementById("frontScreen");
+    const proposalCard = document.getElementById("proposalCard");
+    const tapBtn = document.getElementById("tapBtn");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const questionBox = document.getElementById("questionBox");
+    const acceptedBox = document.getElementById("acceptedBox");
+    const noteInput = document.getElementById("noteInput");
+    const saveNoteBtn = document.getElementById("saveNoteBtn");
+    const customLine = document.getElementById("customLine");
+    const finalSummary = document.getElementById("finalSummary");
+
+    tapBtn.addEventListener("click", () => {
+      document.title = "For Anjali";
+      frontScreen.classList.add("hidden");
+      setTimeout(() => {
+        frontScreen.style.display = "none";
+        proposalCard.classList.add("active");
+      }, 360);
+    });
+
+    function dodgeNo() {
+      const dx = (Math.random() - 0.5) * 180;
+      const dy = (Math.random() - 0.5) * 90;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      dodgeNo();
+    }, { passive: false });
+
+    saveNoteBtn.addEventListener("click", () => {
+      const val = noteInput.value.trim();
+      if (!val) return;
+      customLine.textContent = val;
+      noteInput.value = "";
+    });
+
+    yesBtn.addEventListener("click", () => {
+      questionBox.style.display = "none";
+      acceptedBox.classList.add("show");
+      finalSummary.textContent = `"${customLine.textContent}" — Anjali ne haan bol diya.`;
+      launchConfetti();
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ff6b9d", "#f7d08a", "#ffd1e1", "#ffffff"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        r: 4 + Math.random() * 6,
+        vy: 2 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 2.5,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((pt) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        frames++;
+        if (frames < 210) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
